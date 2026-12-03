@@ -1,0 +1,184 @@
+.indo-buff {
+  position: relative;
+  height: calc(100dvh - 72px);
+  background: #e9ceac;
+  isolation: isolate;
+  color: #171311;
+  overflow: hidden;
+  --edge: clamp(14px, 3vw, 40px);
+  --nav: calc(96px + env(safe-area-inset-bottom));
+  font-size: 14px;
+}
+.buff-canvas,
+.buff-error {
+  position: absolute;
+  inset: 0;
+}
+.buff-canvas canvas {
+  touch-action: none;
+  cursor: grab;
+  display: block;
+}
+.indo-buff button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  background: #fff9ec;
+  color: #171311;
+  border: 0;
+  padding: 0 15px;
+  border-radius: 24px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.buff-tools,
+.buff-list,
+.buff-product,
+.buff-hint,
+.buff-stick {
+  position: absolute;
+  box-shadow: 0 6px 24px #29170926;
+}
+.buff-tools {
+  inset-inline-end: var(--edge);
+  top: 16px;
+  display: flex;
+  gap: 5px;
+  z-index: 2;
+  box-shadow: none;
+}
+.buff-list {
+  inset-inline-end: 0;
+  top: 51px;
+  background: #fff9ec;
+  padding: 6px;
+  border-radius: 23px;
+  width: min(290px, 84vw);
+  max-height: calc(100dvh - 245px);
+  overflow: auto;
+}
+.buff-list button {
+  justify-content: space-between;
+  text-align: start;
+  width: 100%;
+}
+.buff-list button:hover {
+  background: #efdfca;
+}
+.buff-stick,
+.buff-hint {
+  bottom: var(--nav);
+  background: #171311d9;
+  color: white;
+}
+.buff-stick {
+  left: var(--edge);
+  width: 102px;
+  height: 102px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  cursor: move;
+  touch-action: none;
+  border: 1px solid #ffffff58;
+  user-select: none;
+}
+.buff-stick svg {
+  box-sizing: border-box;
+  background: #fff9ec;
+  color: #171311;
+  border-radius: 50%;
+  padding: 13px;
+  pointer-events: none;
+}
+.buff-hint {
+  right: var(--edge);
+  border-radius: 16px;
+  line-height: 1.6;
+  font-size: 12px;
+  padding: 12px 14px;
+  max-width: calc(100% - 145px);
+  pointer-events: none;
+}
+.buff-hint span {
+  display: block;
+  opacity: 0.84;
+}
+.buff-product {
+  background: #fff9ec;
+  width: min(420px, 94%);
+  box-sizing: border-box;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--nav);
+  padding: 16px 18px;
+  border-radius: 23px;
+  max-height: 40%;
+  overflow: auto;
+}
+.buff-product > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.buff-product span {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.buff-product strong {
+  font-size: 17px;
+  line-height: 1.35;
+}
+.buff-product p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 6px 0 12px;
+}
+.buff-product small {
+  display: block;
+  font-size: 12px;
+  color: #78675d;
+  margin-bottom: 8px;
+}
+.buff-product button:first-child {
+  background: #ebdfcd;
+}
+.buff-product button:last-child,
+.buff-error button {
+  background: #171311;
+  color: white;
+  flex: 1;
+}
+.buff-error {
+  display: grid;
+  place-content: center;
+  gap: 18px;
+  text-align: center;
+  padding: 30px;
+}
+@media (max-height: 541px) and (orientation: landscape) {
+  .buff-product {
+    width: 46%;
+    left: auto;
+    right: 12px;
+    top: 8px;
+    bottom: auto;
+    transform: none;
+    max-height: calc(100% - var(--nav));
+  }
+  .buff-hint,
+  .buff-stick {
+    bottom: 20px;
+  }
+  .buff-hint {
+    max-width: 23vw;
+  }
+}
+.buff-stick svg.lucide {
+  width: 48px;
+  height: 48px;
+}

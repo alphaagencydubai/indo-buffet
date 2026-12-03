@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { createHash } from "node:crypto";
 const files = fs
   .readdirSync("dist", { recursive: true })
-  .filter((f) => fs.statSync("dist/" + f).isFile() && !/\.mp4$/.test(f));
+  .filter((f) => !f.startsWith(".") && f !== "sw.js" && fs.statSync("dist/" + f).isFile() && !/\.mp4$/.test(f));
 const hash = createHash("sha256");
 for (const f of files) hash.update(fs.readFileSync("dist/" + f));
 fs.writeFileSync(

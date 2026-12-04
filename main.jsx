@@ -30,6 +30,12 @@ import {
   CheckCheck,
 } from "lucide-react";
 import "./style.css";
+import { Volume2, VolumeX } from "lucide-react";
+import { useSoundSetting, toggleBarSound } from "./barSound";
+
+import Checkout, { newDraft, summary, Totals, stages, stage } from "./Checkout";
+import { inside } from "./zone";
+import { recipeId, fromId, drink } from "./recipe";
 const Buffet = lazy(() => import("./Buffet.jsx"));
 const pages = ["home", "menu", "buffet", "profile"],
   icons = [House, Coffee, Box, UserRound];
@@ -178,13 +184,14 @@ class SceneBoundary extends React.Component {
   }
 }
 function App() {
+  const sound = useSoundSetting();
   const [s, setS] = useState(() => ({
     fa: true,
     bag: {},
     fav: [],
     orders: [],
     name: "",
-    notes: {},
+    recipes: [],
     ...read(),
   }));
   const [storage, setStorage] = useState(true);
@@ -212,11 +219,29 @@ function App() {
     desc: t(c, d),
     price,
     id: i,
+    image: "p" + i + ".webp",
   }));
+  const [draft, setDraft] = useState(newDraft);
+  const keys = new Set([
+    ...s.recipes,
+    ...Object.keys(bag),
+    ...orders.flatMap((o) => o.entries.map(([id]) => String(id))),
+  ]);
+  for (let id of keys)
+    if (id.startsWith("bar-")) items[id] = drink(fromId(id), t);
+  function addRecipe(recipe) {
+    const id = recipeId(recipe);
+    setS((old) => ({
+      ...old,
+      recipes: [id, ...old.recipes.filter((k) => k !== id)],
+      bag: { ...old.bag, [id]: (old.bag[id] || 0) + 1 },
+    }));
+    show("bag");
+  }
   const labels = [
       t("Home", "خانه"),
       t("Menu", "منو"),
-      t("Buffet", "بوفه"),
+      t("Coffee bar", "بار قهوه"),
       t("Profile", "پروفایل"),
     ],
     index = pages.indexOf(page);
@@ -226,10 +251,9 @@ function App() {
       : active
         ? Math.min(1, Math.max(0, (now - active.time) / 60000))
         : 0;
-  const status =
-    progress >= 1
-      ? t("Ready for pickup", "آمادهٔ دریافت")
-      : t("Preparing", "در حال آماده‌سازی");
+  const steps = stages(active?.delivery, t),
+    currentStep = stage(active?.delivery, progress),
+    status = steps[currentStep];
   const completed = orders.filter((o) => o.done).length,
     rewards = Math.floor(completed / 6) - orders.filter((o) => o.reward).length;
   const entries = Object.entries(bag).filter(([, q]) => q > 0),
@@ -269,9 +293,9 @@ function App() {
     }));
     if (q > 0 && !modal) flash(i);
   }
-  function checkout(e) {
-    e.preventDefault();
-    if (!count || active) return;
+  function checkout(details, pin) {
+    if (!count || active || (details.delivery && !inside(pin))) return;
+    setDraft(newDraft());
     const time = Date.now();
     N(time);
     update({
@@ -280,9 +304,7 @@ function App() {
           time,
           id: orders.length + 1,
           entries,
-          total,
-          reward,
-          note: e.target.elements.note.value.trim(),
+          ...details,
           done: false,
         },
         ...orders,
@@ -392,7 +414,7 @@ function App() {
         {ids.map((i) => (
           <article key={i}>
             <div className={"product p" + i}>
-              <img src={"p" + i + ".webp"} alt="" />
+              <img src={items[i].image} alt="" />
               <button
                 className={"heart " + (fav.includes(i) ? "liked" : "")}
                 aria-pressed={fav.includes(i)}
@@ -449,7 +471,15 @@ function App() {
     } else show("install");
   }
   const orderItems = (o) =>
-    o.entries.map(([i, q]) => items[i].name + " × " + n(q)).join(" · ");
+    o.entries
+      .map(
+        ([i, q]) =>
+          items[i].name +
+          " × " +
+          n(q) +
+          (items[i].custom ? " (" + items[i].desc + ")" : ""),
+      )
+      .join(" · ");
   return (
     <>
       <div inert={expanded}>
@@ -464,6 +494,16 @@ function App() {
             <Word />
           </button>
           <div className="headtools">
+            {page === "buffet" && window.AudioContext && (
+              <button
+                className="soundToggle"
+                aria-pressed={sound}
+                onClick={toggleBarSound}
+                aria-label={t("Bar sound effects", "صدای بار")}
+              >
+                {sound ? <Volume2 /> : <VolumeX />}
+              </button>
+            )}
             <a href={map} target="_blank" rel="noreferrer">
               <MapPin />
               {t("Tabriz", "تبریز")}
@@ -516,7 +556,7 @@ function App() {
                     </button>
                     <button className="btn" onClick={() => go("buffet")}>
                       <Box />
-                      {t("3D buffet", "بوفه سه‌بعدی")}
+                      {t("3D coffee bar", "بار سه‌بعدی")}
                     </button>
                   </div>
                 </div>
@@ -625,6 +665,27 @@ function App() {
                 <h2>{t("Menu & order", "منو و سفارش")}</h2>
                 <p className="hint">{demo}</p>
               </div>
+              <button className="barpromo" onClick={() => go("buffet")}>
+                <img
+                  src={
+                    drink(
+                      { shots: 2, milk: "dairy", syrup: "caramel", iced: true },
+                      t,
+                    ).image
+                  }
+                  alt=""
+                />
+                <span>
+                  <b>{t("Be the barista", "باریستا شو")}</b>
+                  <small>
+                    {t(
+                      "Make a drink at the 3D bar",
+                      "قهوه‌ت رو توی بار سه‌بعدی بساز",
+                    )}
+                  </small>
+                </span>
+                <Arrow />
+              </button>
               <div className="filters">
                 {[
                   t("All", "همه"),
@@ -642,6 +703,12 @@ function App() {
                   </button>
                 ))}
               </div>
+              {cat === 0 && s.recipes.length > 0 && (
+                <section className="mydrinks">
+                  <h3>{t("Your creations", "قهوه‌هایی که ساختی")}</h3>
+                  {cards(s.recipes)}
+                </section>
+              )}
               {cards(
                 cat === 4
                   ? fav
@@ -678,11 +745,11 @@ function App() {
                 fallback={
                   <div className="waiting">
                     <Mark />
-                    {t("Setting up the buffet…", "در حال چیدن بوفه…")}
+                    {t("Warming up the bar…", "در حال آماده‌سازی بار…")}
                   </div>
                 }
               >
-                <Buffet {...{ t, items, add, go, price }} />
+                <Buffet {...{ t, items, add, addRecipe, go, price }} />
               </Suspense>
             </SceneBoundary>
           )}
@@ -717,14 +784,14 @@ function App() {
                     </div>
                     <b>
                       {t(
-                        "Every 6 pickups earn a latte",
+                        "Every 6 completed orders earn a latte",
                         "هر ۶ سفارش دریافتی، یک لاته هدیه",
                       )}
                     </b>
                     <small>
                       {t(
-                        "Sample reward · Automatically applied to a latte in your bag.",
-                        "پاداش نمونه · با افزودن لاته به سبد، خودکار اعمال می‌شود.",
+                        "Sample reward · Redeem on the menu’s Caffè latte.",
+                        "پاداش نمونه · برای کافه لاتهٔ منو قابل استفاده است.",
                       )}
                     </small>
                   </div>
@@ -760,7 +827,7 @@ function App() {
                   {!orders.length && (
                     <p>
                       {t(
-                        "Your first pickup will appear here.",
+                        "Your first order will appear here.",
                         "اولین سفارشت اینجا نمایش داده می‌شه.",
                       )}
                     </p>
@@ -775,6 +842,11 @@ function App() {
                         <b>{price(o.total)}</b>
                       </div>
                       <p>{orderItems(o)}</p>
+                      <small>{summary(o, t)}</small>
+                      <details>
+                        <summary>{t("Receipt", "رسید")}</summary>
+                        <Totals o={o} price={price} t={t} />
+                      </details>
                       {o.note && <small>{o.note}</small>}
                       {!o.done ? (
                         <button
@@ -797,7 +869,7 @@ function App() {
                             <Star />
                             {o.score
                               ? n(o.score) + " / " + n(5)
-                              : t("Rate pickup", "ثبت نظر")}
+                              : t("Rate order", "ثبت نظر")}
                           </button>
                         </div>
                       )}
@@ -856,7 +928,7 @@ function App() {
             {active
               ? status
               : page === "menu"
-                ? t("Explore in 3D", "گشت‌وگذار سه‌بعدی")
+                ? t("Make your own coffee", "قهوه‌ت رو بساز")
                 : t("Start an order", "شروع سفارش")}
             <Arrow />
           </button>
@@ -908,68 +980,34 @@ function App() {
         </div>
       )}
       {modal && (
-        <Modal label={t("Indo dialog", "پنجرهٔ ایندو")} close={() => M("")}>
+        <Modal
+          key={modal}
+          label={t("Indo dialog", "پنجرهٔ ایندو")}
+          close={() => M("")}
+        >
           {modal === "bag" && (
-            <>
-              <h2>{t("Your bag", "سبد سفارش")}</h2>
-              <p className="hint">{demo}</p>
-              {entries.map(([i, q]) => (
-                <div className="row line" key={i}>
-                  <img src={"p" + i + ".webp"} alt="" />
-                  <div className="grow">
-                    <b>{items[i].name}</b>
-                    <small>{price(q * items[i].price)}</small>
-                  </div>
-                  {qty(i)}
-                </div>
-              ))}
-              {reward && (
-                <p>
-                  <Gift /> {t("One latte on us", "یک لاته مهمان ایندو")}
-                </p>
-              )}
-              {count > 0 && (
-                <div className="row line">
-                  <b>{t("Total", "جمع")}</b>
-                  <b>{price(total)}</b>
-                </div>
-              )}
-              {!count && <p>{t("Your bag is empty.", "سبدت خالیه.")}</p>}
-              {active ? (
-                <>
-                  <p>
-                    {t(
-                      "Collect your current demo order before placing another.",
-                      "اول سفارش نمونهٔ قبلی رو تحویل بگیر.",
-                    )}
-                  </p>
-                  <button className="btn dark full" onClick={() => M("order")}>
-                    {status}
-                  </button>
-                </>
-              ) : !count ? (
-                <button className="btn dark full" onClick={() => go("menu")}>
-                  {t("Browse menu", "دیدن منو")}
-                </button>
-              ) : (
-                <form onSubmit={checkout}>
-                  <label>
-                    {t("Pickup note (optional)", "توضیح سفارش (اختیاری)")}
-                    <input name="note" maxLength="120" />
-                  </label>
-                  <small>
-                    {t(
-                      "Simulated pickup only. No payment or order is sent.",
-                      "دریافت حضوری شبیه‌سازی می‌شود. پرداخت یا ارسال سفارش انجام نمی‌شود.",
-                    )}
-                  </small>
-                  <button className="btn dark full">
-                    {t("Place demo order", "ثبت سفارش آزمایشی")}
-                    <Arrow />
-                  </button>
-                </form>
-              )}
-            </>
+            <Checkout
+              {...{
+                t,
+                n,
+                price,
+                items,
+                entries,
+                count,
+                qty,
+                active,
+                status,
+                go,
+                show,
+                checkout,
+                addr,
+                name,
+                draft,
+                setDraft,
+                reward,
+                total,
+              }}
+            />
           )}
           {modal === "order" && active && (
             <>
@@ -977,13 +1015,23 @@ function App() {
                 {t("Order", "سفارش")} #{n(active.id)}
               </h2>
               <p>{orderItems(active)}</p>
-              <b>{price(active.total)}</b>
+              <small>
+                {active.alias} · {summary(active, t)}
+              </small>
+              <Totals o={active} t={t} price={price} />
+              <ol className="tracksteps">
+                {steps.map((x, i) => (
+                  <li key={x} className={i <= currentStep ? "reached" : ""}>
+                    {x}
+                  </li>
+                ))}
+              </ol>
               <div className="tracking">
                 <Clock />
                 <h3>{status}</h3>
                 <progress max="1" value={progress} />
                 <small>
-                  {t("Simulated pickup", "دریافت شبیه‌سازی‌شده")}
+                  {t("Demo progress", "مراحل آزمایشی")}
                   {progress < 1 &&
                     " · " +
                       n(Math.ceil((1 - progress) * 60)) +
@@ -1003,7 +1051,9 @@ function App() {
               >
                 {progress < 1
                   ? t("Skip demo timer", "رد کردن زمان انتظار")
-                  : t("Mark as collected", "تحویل گرفتم")}
+                  : active.delivery
+                    ? t("Mark as delivered", "سفارش رسید")
+                    : t("Mark as collected", "تحویل گرفتم")}
                 <Check />
               </button>
             </>
@@ -1081,14 +1131,20 @@ function App() {
               </p>
               <h3>{name || t("Guest", "مهمان")}</h3>
               {[
-                [t("Pickups", "دریافت‌ها"), n(completed)],
+                [t("Completed orders", "سفارش‌های تکمیل‌شده"), n(completed)],
                 [
                   t("Order value collected", "ارزش سفارش‌های دریافتی"),
                   price(orders.reduce((a, o) => a + (o.done ? o.total : 0), 0)),
                 ],
                 [
                   t("Favorites", "محبوب‌ها"),
-                  fav.map((i) => items[i].name).join(" · ") || "—",
+                  fav
+                    .map(
+                      (i) =>
+                        items[i].name +
+                        (items[i].custom ? " (" + items[i].desc + ")" : ""),
+                    )
+                    .join(" · ") || "—",
                 ],
               ].map(([k, v]) => (
                 <div className="line row" key={k}>
@@ -1108,7 +1164,7 @@ function App() {
               {!orders.some((o) => o.score) && (
                 <p>
                   {t(
-                    "Rate a pickup to see it here.",
+                    "Rate an order to see it here.",
                     "بعد از دریافت سفارش، امتیاز بده تا اینجا ببینیش.",
                   )}
                 </p>

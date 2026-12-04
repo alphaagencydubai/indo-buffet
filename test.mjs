@@ -37,19 +37,36 @@ try {
   await L("nav:not(.small)").waitFor();
   await click(".trigger");
   await shot("nav");
-  await txt("Buffet");
+  await txt("Coffee bar");
   await L("canvas").waitFor();
   await shot("buffet");
-  await txt("Items");
-  await txt("Iced matcha");
-  await shot("held");
+  await click(".soundToggle");
+  await txt("Oat");
+  await click(".brew-action");
+  await txt("Double");
+  for (let i = 0; i < 8; i++) {
+    if (i === 5) await txt("Caramel");
+    const previous = await L(".brew-panel h1").innerText();
+    await click(".brew-action");
+    if (i === 3 || i === 6) await shot("stage" + i);
+    await p.waitForFunction(
+      (title) => document.querySelector(".brew-panel h1")?.innerText !== title,
+      previous,
+      { timeout: 25000 },
+    );
+  }
+  await shot("drink");
   await txt("Add to bag");
   assert.equal(await L(".bag strong").innerText(), "1");
-  await click(".bag");
+  assert.match(await L(".orderbody").innerText(), /Oat milk/);
+  await click(".advance .dark");
+  await click(".advance .dark");
+  await L(".orderbody input").fill("Demo");
+  await click(".advance .dark");
   await txt("Place demo order");
   await txt("Skip demo timer");
   await txt("Mark as collected");
-  await txt("Rate pickup");
+  await txt("Rate order");
   await L("input[name=review]").fill("Test");
   await txt("Save on device");
   await txt("Customer record · CRM demo");
@@ -68,7 +85,7 @@ try {
   await p.reload();
   await L(".liked").waitFor();
   await click(".trigger");
-  await txt("Buffet");
+  await txt("Coffee bar");
   await L("canvas").waitFor();
   console.log("Passed bag, order, CRM, nav, reload and offline scene", url);
 } finally {

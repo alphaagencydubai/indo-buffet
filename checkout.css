@@ -1,0 +1,333 @@
+dialog:has(.checkout) {
+  width: min(570px, 100%);
+  max-height: 92dvh;
+}
+.checkout h2:focus {
+  outline: none;
+}
+.steps {
+  display: flex;
+  gap: 4px;
+  margin: 22px 0 24px;
+}
+.steps button {
+  flex: 1;
+  text-align: start;
+  font-size: 13px;
+  border-top: 3px solid var(--ink);
+  padding-top: 9px;
+}
+.steps button b {
+  margin-inline-end: 6px;
+}
+.steps button[aria-current] {
+  color: #ac3810;
+  border-color: var(--orange);
+}
+.steps button:disabled {
+  border-color: #e2ddd3;
+  color: #787268;
+  cursor: auto;
+}
+.orderbody {
+  animation: rise 0.27s var(--ease);
+}
+.advance {
+  position: sticky;
+  z-index: 4;
+  bottom: -1px;
+  background: var(--paper);
+  padding: 14px 0;
+  margin-top: 18px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+}
+.advance .btn {
+  flex: 1;
+}
+.advance .btn span {
+  font-size: 12px;
+  font-weight: 500;
+  opacity: 0.88;
+  margin-inline-start: auto;
+}
+.advance button:disabled {
+  cursor: not-allowed;
+  color: #605c55;
+  background: #e9e5de;
+  border-color: #e9e5de;
+}
+.choices {
+  display: flex;
+  gap: 8px;
+}
+.choice {
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  padding: 14px;
+  font-size: 14px;
+  text-align: start;
+}
+.choice[aria-pressed="true"] {
+  background: #fcebdd;
+  border-color: #db571f;
+}
+.choice svg + svg {
+  margin-inline-start: auto;
+  color: #b53b0c;
+  width: 17px;
+}
+.orderbody h3 {
+  font-size: 16px;
+  margin: 24px 0 12px;
+}
+.summary {
+  display: flex;
+  gap: 12px;
+  margin: 22px 0 14px;
+  align-items: start;
+}
+.summary svg {
+  color: #ba4117;
+  margin-top: 2px;
+}
+.summary small {
+  margin-top: 4px;
+}
+.ok {
+  color: #316342;
+}
+.bad {
+  color: #ad3016;
+}
+.useclub {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.useclub input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--orange);
+  margin: 0;
+}
+.totals {
+  margin: 18px 0;
+  font-size: 14px;
+}
+.totals .row {
+  margin: 10px 0;
+}
+.totals .row:last-child {
+  font-weight: 700;
+  font-size: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.history summary {
+  font-size: 14px;
+  cursor: pointer;
+  padding: 10px 0;
+}
+.tracksteps {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  margin: 24px 0 0;
+  padding: 0;
+  gap: 4px;
+}
+.tracksteps li {
+  flex: 1;
+  font-size: 12px;
+  color: var(--grey);
+  text-align: center;
+  border-top: 4px solid #e6dfd5;
+  padding-top: 8px;
+}
+.tracksteps li.reached {
+  color: var(--ink);
+  border-color: var(--orange);
+}
+.mapwrap {
+  position: relative;
+  margin: 10px 0 2px;
+  border-radius: 15px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--line);
+}
+.mapwrap .streetmap {
+  background: #e1dfd8;
+  min-height: 248px;
+  height: min(38dvh, 335px);
+  width: 100%;
+  z-index: 0;
+}
+.mapbuttons {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px #0002;
+}
+.mapbuttons button {
+  width: 39px;
+  height: 39px;
+}
+.credits {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 3px;
+  background: #fffe;
+  font:
+    10px Manrope,
+    sans-serif;
+}
+.road-name {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font:
+    500 11px Yekan,
+    Manrope,
+    sans-serif;
+  color: #5e5048;
+  text-shadow:
+    1px 1px white,
+    -1px -1px white,
+    -1px 1px white,
+    1px -1px white;
+  pointer-events: none;
+}
+.cafe-pin {
+  background: #1a1612;
+  color: white;
+  text-align: center;
+  font: 800 12px/22px Manrope;
+  border-radius: 6px;
+  box-shadow: 0 1px 5px #0002;
+  pointer-events: none;
+}
+.chosen-pin::before {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 0 50%;
+  transform: rotate(45deg);
+  background: radial-gradient(white 24%, #d8491a 26%);
+  border: 2px solid white;
+  box-shadow: 2px 2px 6px #0004;
+}
+.invalid.chosen-pin::before {
+  background: radial-gradient(white 24%, #433630 26%);
+}
+.mapbox .link {
+  font-size: 13px;
+}
+@media (max-width: 460px) {
+  .choice {
+    font-size: 13px;
+    padding: 12px 8px;
+    gap: 6px;
+  }
+  .choice svg + svg {
+    width: 13px;
+  }
+  .checkout h2 {
+    font-size: 27px;
+  }
+  .advance {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  .steps button {
+    font-size: 12px;
+  }
+  .tracksteps li {
+    font-size: 11px;
+  }
+  .checkout input,
+  .checkout select {
+    scroll-margin: 90px;
+  }
+}
+.barpromo {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: start;
+  border-radius: 18px;
+  padding: 4px 20px 4px 8px;
+  background: #f9e6d2;
+  max-width: 460px;
+  width: 100%;
+  margin-bottom: 25px;
+}
+.barpromo:lang(fa) {
+  padding: 4px 8px 4px 20px;
+}
+.barpromo img {
+  width: 76px;
+  transform: rotate(-9deg);
+  filter: drop-shadow(4px 5px 4px #78330a30);
+}
+.barpromo svg {
+  margin-inline-start: auto;
+}
+.barpromo small {
+  color: #574036;
+}
+.mydrinks {
+  margin: 36px 0;
+}
+.mydrinks .products {
+  margin: 18px 0;
+  display: flex;
+  overflow: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 20px;
+}
+.mydrinks article {
+  flex: none;
+  width: clamp(155px, 44vw, 255px);
+  scroll-snap-align: start;
+}
+.matches {
+  background: white;
+  border-radius: 14px;
+  padding: 6px;
+  margin-top: 4px;
+}
+.matches button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: start;
+  padding: 10px;
+  width: 100%;
+  font-size: 14px;
+}
+.matches svg {
+  width: 16px;
+  color: var(--orange);
+}
+@media (max-width: 420px) {
+  .game .headtools a {
+    display: none;
+  }
+}
+.soundToggle[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+}
